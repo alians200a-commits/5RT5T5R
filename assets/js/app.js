@@ -420,12 +420,22 @@ document.addEventListener("DOMContentLoaded", async () => {
   const contentArea = document.getElementById("main-content-area");
 
   try {
-    // Confirm that lesson data exists
-    if (!window.examData) {
-      throw new Error("Missing examData");
+    // Determine active lesson
+    let activeLesson = window.lesson1Data || window.examData;
+    const savedLessonId = localStorage.getItem("madrasati_selected_lesson_id");
+    if (savedLessonId && window.lessons) {
+      const found = window.lessons.find(l => l.lessonStorageId === savedLessonId);
+      if (found) {
+        activeLesson = found;
+      }
     }
+    window.examData = activeLesson;
 
     await loadPersistedState();
+
+    if (!savedLessonId) {
+      state.currentScreen = "lesson_selection";
+    }
     render();
 
     // Initialize and handle theme (Dark/Light mode)
@@ -474,7 +484,11 @@ document.addEventListener("DOMContentLoaded", async () => {
     if (navHomeBtn) {
       navHomeBtn.addEventListener("click", (e) => {
         e.preventDefault();
-        if (state.currentScreen !== "home") {
+        if (state.currentScreen === "home") {
+          state.currentScreen = "lesson_selection";
+          localStorage.removeItem("madrasati_selected_lesson_id");
+          render();
+        } else if (state.currentScreen !== "lesson_selection") {
           state.currentScreen = "home";
           persistCurrentState();
           render();
@@ -508,7 +522,9 @@ function render() {
 
   contentArea.innerHTML = "";
 
-  if (state.currentScreen === "home") {
+  if (state.currentScreen === "lesson_selection") {
+    renderLessonSelectionScreen(contentArea);
+  } else if (state.currentScreen === "home") {
     renderHomeScreen(contentArea);
   } else if (state.currentScreen === "question") {
     renderQuestionScreen(contentArea);
@@ -728,6 +744,73 @@ window.selectTopic = selectTopic;
 window.resetTopicAttempt = resetTopicAttempt;
 
 // ==========================================
+// SCREEN 0: LESSON SELECTION
+// ==========================================
+function renderLessonSelectionScreen(container) {
+  const defaultLessonDescriptions = [
+    "المفهوم العام للمتسعات، العوامل المؤثرة على سعتها، المواد العازلة القطبية وغير القطبية، وطاقة ومجال المتسعة الكهربائي.",
+    "مسائل الكفايات والمسائل الحسابية المنهجية والوزارية الخاصة بربط المتسعات على التوازي والتوالي والربط المختلط.",
+    "دراسة شاملة للطاقة المختزنة في المجال الكهربائي، أنواع المتسعات المختلفة، دوائر تيار مستمر (RC)، والتطبيقات العملية للمتسعات."
+  ];
+
+  const html = `
+    <div class="flex flex-col gap-8 animate-fadeIn">
+      <!-- Greeting Header -->
+      <div class="flex flex-col gap-2">
+        <h1 class="text-3xl md:text-4xl font-black text-[#1D2433] dark:text-white leading-tight">مرحباً بك في منصة الفيزياء التفاعلية</h1>
+        <p class="text-sm md:text-base font-semibold text-[#687084] dark:text-[#b0a9c0]">اختر الدرس التعليمي الذي ترغب في دراسته وحل مسائله اليوم:</p>
+      </div>
+
+      <!-- Lessons Grid -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+        ${(window.lessons || []).map((lesson, idx) => {
+          const accentColor = idx === 0 ? '#5B2596' : idx === 1 ? '#7641B4' : '#4F46E5';
+          const badgeText = idx === 0 ? 'الدرس الأول' : idx === 1 ? 'الدرس الثاني' : idx === 2 ? 'الدرس الثالث' : `الدرس ${idx + 1}`;
+          const description = defaultLessonDescriptions[idx] || lesson.topicIntro || lesson.sourceInfo;
+          return `
+            <div class="bg-white dark:bg-[#130f22] rounded-3xl p-6 md:p-8 card-shadow premium-border border border-[#D9D3F0] dark:border-[#3d3454] flex flex-col gap-6 relative overflow-hidden transition-all-custom hover:scale-[1.01] hover:border-[#5B2596] dark:hover:border-[#7641B4]">
+              <div class="absolute right-0 top-0 bottom-0 w-2" style="background-color: ${accentColor}"></div>
+              
+              <div class="pr-3 flex flex-col gap-2">
+                <span class="text-xs font-black bg-[#E9E6FA] dark:bg-[#2d2342] text-[#5B2596] dark:text-[#d1c9e3] px-3 py-1.5 rounded-xl self-start">${badgeText}</span>
+                <h2 class="text-2xl font-black text-[#1D2433] dark:text-white mt-1">${lesson.lessonName}</h2>
+                <p class="text-xs md:text-sm font-semibold text-[#687084] dark:text-[#b0a9c0] leading-relaxed">
+                  ${description}
+                </p>
+              </div>
+
+              <div class="mt-auto pr-3 flex items-center justify-between border-t border-gray-100 dark:border-gray-800 pt-4">
+                <span class="text-xs md:text-sm font-bold text-[#687084] dark:text-[#a097b8]">${lesson.sourceInfo}</span>
+                <button onclick="selectLesson(${idx})" class="py-2.5 px-5 bg-[#5B2596] hover:bg-[#3E176D] text-white font-extrabold text-xs md:text-sm rounded-xl transition-all-custom flex items-center gap-2 cursor-pointer border-0 shadow-sm">
+                  <span>دخول الدرس</span>
+                  <svg class="w-4 h-4 stroke-white rotate-180" fill="none" viewBox="0 0 24 24" stroke-width="2.5">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M10.5 19.5 3 12m0 0 7.5-7.5M3 12h18" />
+                  </svg>
+                </button>
+              </div>
+            </div>
+          `;
+        }).join("")}
+      </div>
+    </div>
+  `;
+  container.innerHTML = html;
+}
+
+window.selectLesson = async function(lessonIndex) {
+  if (!window.lessons || !window.lessons[lessonIndex]) return;
+  const selectedLesson = window.lessons[lessonIndex];
+  
+  localStorage.setItem("madrasati_selected_lesson_id", selectedLesson.lessonStorageId);
+  window.examData = selectedLesson;
+  
+  await loadPersistedState();
+  state.currentScreen = "home";
+  await persistCurrentState();
+  render();
+};
+
+// ==========================================
 // SCREEN 1: HOME/START EXAM
 // ==========================================
 function renderHomeScreen(container) {
@@ -832,6 +915,16 @@ function renderHomeScreen(container) {
 
   const cardHtml = `
     <div class="w-full max-w-3xl mx-auto py-4 animate-fadeIn">
+      <!-- Back to Lesson Selection -->
+      <div class="mb-5 flex justify-start">
+        <button onclick="state.currentScreen='lesson_selection'; render();" class="py-2.5 px-4 bg-[#E9E6FA] dark:bg-[#1a142c] hover:bg-[#5B2596] hover:text-white text-[#5B2596] dark:text-[#d1c9e3] font-extrabold text-xs md:text-sm rounded-xl transition-all-custom flex items-center gap-1.5 cursor-pointer border-0 shadow-sm">
+          <svg class="w-4 h-4 stroke-current" fill="none" viewBox="0 0 24 24" stroke-width="2.5">
+            <path stroke-linecap="round" stroke-linejoin="round" d="m8.25 4.5 7.5 7.5-7.5 7.5" />
+          </svg>
+          <span>العودة لقائمة الدروس الرئيسيّة</span>
+        </button>
+      </div>
+
       <!-- MAIN SINGLE CARD -->
       <div class="bg-white dark:bg-[#130f22] rounded-3xl p-6 md:p-10 card-shadow premium-border flex flex-col gap-8 relative overflow-hidden">
         
@@ -1106,6 +1199,21 @@ function renderQuestionScreen(container) {
         <div class="border-r-4 border-[#5B2596] pr-4 py-1">
           <h2 class="text-lg md:text-xl font-extrabold text-[#1D2433] leading-relaxed">${renderMath(q.text)}</h2>
         </div>
+
+        <!-- Optional source warning block -->
+        ${q.sourceWarning ? `
+          <div class="bg-amber-50 dark:bg-amber-950/20 border-r-4 border-amber-500 p-4 rounded-l-2xl flex gap-3 mt-2" dir="rtl">
+            <div class="text-amber-600 dark:text-amber-400 shrink-0 mt-0.5">
+              <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126zM12 15.75h.007v.008H12v-.008z" />
+              </svg>
+            </div>
+            <div class="flex flex-col gap-1 text-right">
+              <span class="text-xs font-black text-amber-800 dark:text-amber-300">ملاحظة تدقيقية هامة</span>
+              <p class="text-xs md:text-sm font-semibold text-amber-700 dark:text-amber-400 leading-relaxed whitespace-pre-line">${q.sourceWarning}</p>
+            </div>
+          </div>
+        ` : ""}
 
         <!-- Optional scientific formula block -->
         ${q.scientificFormula ? `

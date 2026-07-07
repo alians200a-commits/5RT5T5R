@@ -5,7 +5,7 @@
 
 // Reusable dynamic data structure for the physics lesson.
 // Exact 43 source questions from الفصل الأول - المتسعات - V1.
-const examData = {
+const lesson1Data = {
   chapterName: "الفصل الأول",
   lessonName: "المتسعات (الفيزياء)",
   sourceInfo: "43 سؤالاً مقسمة حسب المواضيع",
@@ -171,12 +171,12 @@ const examData = {
           "حساب فرق الجهد بوجود العازل:",
           {
             latex: String.raw`V_k = \frac{V}{K}`,
-            visibleFallback: "\\( V_k = V / K \\)",
+            visibleFallback: "\\( V_k = \\frac{V}{K} \\)",
             displayType: "equation"
           },
           {
             latex: String.raw`V_k = \frac{12\,V}{4} = 3\,V`,
-            visibleFallback: "\\( V_k = 12\\,\mathrm{V} / 4 = 3\\,\mathrm{V} \\)",
+            visibleFallback: "\\( V_k = \\frac{12\\,\mathrm{V}}{4} = 3\\,\mathrm{V} \\)",
             displayType: "equation"
           }
         ],
@@ -212,12 +212,12 @@ const examData = {
           "لحساب فرق جهد كل متسعة:",
           {
             latex: String.raw`V_1 = \frac{Q_1}{C_1} = \frac{48\,μC}{3\,μF} = 16\,V`,
-            visibleFallback: "\\( V_1 = Q_1 / C_1 = 48\\,\\mu\\mathrm{C} / 3\\,\\mu\\mathrm{F} = 16\\,\mathrm{V} \\)",
+            visibleFallback: "\\( V_1 = \\frac{Q_1}{C_1} = \\frac{48\\,\\mu\\mathrm{C}}{3\\,\\mu\\mathrm{F}} = 16\\,\mathrm{V} \\)",
             displayType: "equation"
           },
           {
             latex: String.raw`V_2 = \frac{Q_2}{C_2} = \frac{48\,μC}{6\,μF} = 8\,V`,
-            visibleFallback: "\\( V_2 = Q_2 / C_2 = 48\\,\\mu\\mathrm{C} / 6\\,\\mu\\mathrm{F} = 8\\,\mathrm{V} \\)",
+            visibleFallback: "\\( V_2 = \\frac{Q_2}{C_2} = \\frac{48\\,\\mu\\mathrm{C}}{6\\,\\mu\\mathrm{F}} = 8\\,\mathrm{V} \\)",
             displayType: "equation"
           }
         ],
@@ -248,12 +248,12 @@ const examData = {
           "حساب فرق جهد المجموعة وبما أن الربط توازي فإن فرق الجهد متساوي:",
           {
             latex: String.raw`V_{total} = \frac{Q_{total}}{C_{eq}}`,
-            visibleFallback: "\\( V_{total} = Q_{total} / C_{eq} \\)",
+            visibleFallback: "\\( V_{total} = \\frac{Q_{total}}{C_{eq}} \\)",
             displayType: "equation"
           },
           {
             latex: String.raw`V_{total} = \frac{360\,μC}{18\,μF} = 20\,V`,
-            visibleFallback: "\\( V_{total} = 360\\,\\mu\\mathrm{C} / 18\\,\\mu\\mathrm{F} = 20\\,\mathrm{V} \\)",
+            visibleFallback: "\\( V_{total} = \\frac{360\\,\\mu\\mathrm{C}}{18\\,\\mu\\mathrm{F}} = 20\\,\mathrm{V} \\)",
             displayType: "equation"
           },
           "\\( V_1 = V_2 = V_3 = 20\\,\mathrm{V} \\)",
@@ -288,17 +288,17 @@ const examData = {
           "لحساب القدرة الكهربائية المتولدة عن التفريغ:",
           {
             latex: String.raw`P = \frac{PE_e}{t}`,
-            visibleFallback: "\\( P = PE_e / t \\)",
+            visibleFallback: "\\( P = \\frac{PE_e}{t} \\)",
             displayType: "equation"
           },
           {
             latex: String.raw`P = \frac{10^{-4}\,J}{10 \times 10^{-6}\,s}`,
-            visibleFallback: "\\( P = 10^{-4}\\,\\mathrm{J} / (10 \\times 10^{-6}\\,\\mathrm{s}) \\)",
+            visibleFallback: "\\( P = \\frac{10^{-4}\\,\\mathrm{J}}{10 \\times 10^{-6}\\,\\mathrm{s}} \\)",
             displayType: "equation"
           },
           {
             latex: String.raw`P = \frac{10^{-4}}{10^{-5}} = 10\,W`,
-            visibleFallback: "\\( P = 10^{-4} / 10^{-5} = 10\\,\mathrm{W} \\)",
+            visibleFallback: "\\( P = \\frac{10^{-4}}{10^{-5}} = 10\\,\mathrm{W} \\)",
             displayType: "equation"
           }
         ],
@@ -321,18 +321,18 @@ const examData = {
         ],
         law: {
           latex: String.raw`V_k = \frac{V}{K}`,
-          visibleFallback: "\\( V_k = V / K \\)",
+          visibleFallback: "\\( V_k = \\frac{V}{K} \\)",
           displayType: "equation"
         },
         substitution: [
           {
             latex: String.raw`6\,V = \frac{30\,V}{K}`,
-            visibleFallback: "\\( 6\\,\mathrm{V} = 30\\,\mathrm{V} / K \\)",
+            visibleFallback: "\\( 6\\,\mathrm{V} = \\frac{30\\,\mathrm{V}}{K} \\)",
             displayType: "equation"
           },
           {
             latex: String.raw`K = \frac{30}{6} = 5`,
-            visibleFallback: "\\( K = 30 / 6 = 5 \\)",
+            visibleFallback: "\\( K = \\frac{30}{6} = 5 \\)",
             displayType: "equation"
           }
         ],
@@ -374,12 +374,12 @@ const examData = {
           "حساب فرق الجهد لكل متسعة:",
           {
             latex: String.raw`V_1 = \frac{Q_1}{C_1} = \frac{72\,μC}{9\,μF} = 8\,V`,
-            visibleFallback: "\\( V_1 = Q_1 / C_1 = 72\\,\\mu\\mathrm{C} / 9\\,\\mu\\mathrm{F} = 8\\,\mathrm{V} \\)",
+            visibleFallback: "\\( V_1 = \\frac{Q_1}{C_1} = \\frac{72\\,\\mu\\mathrm{C}}{9\\,\\mu\\mathrm{F}} = 8\\,\mathrm{V} \\)",
             displayType: "equation"
           },
           {
             latex: String.raw`V_2 = \frac{Q_2}{C_2} = \frac{72\,μC}{18\,μF} = 4\,V`,
-            visibleFallback: "\\( V_2 = Q_2 / C_2 = 72\\,\\mu\\mathrm{C} / 18\\,\\mu\\mathrm{F} = 4\\,\mathrm{V} \\)",
+            visibleFallback: "\\( V_2 = \\frac{Q_2}{C_2} = \\frac{72\\,\\mu\\mathrm{C}}{18\\,\\mu\\mathrm{F}} = 4\\,\mathrm{V} \\)",
             displayType: "equation"
           },
           "للتحقق: \\( V_1 + V_2 = 8 + 4 = 12\\,\mathrm{V} \\) وهي مطابقة لجهد البطارية."
@@ -432,7 +432,7 @@ const examData = {
       },
       text: "ما التغيرات التي تطرأ على متسعة متصلة ببطارية إذا تضاعف البعد بين صفيحتيها من حيث فرق الجهد والسعة والشحنة والمجال الكهربائي؟",
       modelAnswer: {
-        theoryText: "بما أن المتسعة متصلة بالبطارية:<br>1) <b>فرق الجهد:</b> يبقى ثابتاً ومساوياً لفرق جهد البطارية.<br>2) <b>سعة المتسعة:</b> تقل إلى النصف لأنها تتناسب عكسياً مع البعد d.<br>3) <b>الشحنة:</b> تقل إلى النصف طبقاً للعلاقة \\( Q = C \\times V \\).<br>4) <b>المجال الكهربائي:</b> يقل إلى النصف لأن \\( E = V/d \\) وبمضاعفة البعد يقل المجال للنصف."
+        theoryText: "بما أن المتسعة متصلة بالبطارية:<br>1) <b>فرق الجهد:</b> يبقى ثابتاً ومساوياً لفرق جهد البطارية.<br>2) <b>سعة المتسعة:</b> تقل إلى النصف لأنها تتناسب عكسياً مع البعد d.<br>3) <b>الشحنة:</b> تقل إلى النصف طبقاً للعلاقة \\( Q = C \\times V \\).<br>4) <b>المجال الكهربائي:</b> يقل إلى النصف لأن \\( E = \\frac{V}{d} \\) وبمضاعفة البعد يقل المجال للنصف."
       }
     },
     {
@@ -516,7 +516,7 @@ const examData = {
       },
       text: "ارسم مخططاً بيانياً يوضح تيار الشحن مع الزمن لمتسعة أثناء شحنها في دائرة تيار مستمر.",
       modelAnswer: {
-        theoryText: "يبدأ المنحني من أعلى قيمة للتيار عند الزمن صفر (\\( I = V/R \\)) ثم يهبط المنحني منحنياً بشكل أسي سريعاً باتجاه الأسفل حتى يصل إلى الصفر عند تمام شحن المتسعة."
+        theoryText: "يبدأ المنحني من أعلى قيمة للتيار عند الزمن صفر (\\( I = \\frac{V}{R} \\)) ثم يهبط المنحني منحنياً بشكل أسي سريعاً باتجاه الأسفل حتى يصل إلى الصفر عند تمام شحن المتسعة."
       }
     },
     {
@@ -552,7 +552,7 @@ const examData = {
       },
       text: "علل: يزداد المجال الكهربائي بين صفيحتي متسعة متصلة بالبطارية عند تقريب صفيحتيها من بعضهما.",
       modelAnswer: {
-        theoryText: "لأن المجال الكهربائي يتناسب عكسياً مع البعد d بين الصفيحتين وفق العلاقة \\( E = V/d \\)، وبما أن المتسعة متصلة بالبطارية فإن فرق الجهد V يبقى ثابتاً، وبتقليل البعد d يزداد مقدار المجال الكهربائي E."
+        theoryText: "لأن المجال الكهربائي يتناسب عكسياً مع البعد d بين الصفيحتين وفق العلاقة \\( E = \\frac{V}{d} \\)، وبما أن المتسعة متصلة بالبطارية فإن فرق الجهد V يبقى ثابتاً، وبتقليل البعد d يزداد مقدار المجال الكهربائي E."
       }
     },
     {
@@ -576,7 +576,7 @@ const examData = {
       },
       text: "اذكر العلاقة الرياضية لثابت العزل الكهربائي K بدلالة سعتي المتسعة بوجود العازل وبوجود الهواء، وهل له وحدة قياس؟",
       modelAnswer: {
-        theoryText: "العلاقة: \\( K = C_k / C \\).<br>وليس له وحدة قياس (خالي من الوحدات) لأنه يمثل نسبة بين سعتين مقيستين بالوحدة نفسها (الفاراد)."
+        theoryText: "العلاقة: \\( K = \\frac{C_k}{C} \\).<br>وليس له وحدة قياس (خالي من الوحدات) لأنه يمثل نسبة بين سعتين مقيستين بالوحدة نفسها (الفاراد)."
       }
     },
     {
@@ -588,7 +588,7 @@ const examData = {
       },
       text: "علل: يقل فرق الجهد الكهربائي بين صفيحتي متسعة مشحونة ومفصولة عن البطارية عند إدخال عازل بين صفيحتيها.",
       modelAnswer: {
-        theoryText: "لأن إدخال العازل يقلل من مقدار المجال الكهربائي بنسبة ثابت العزل K حيث \\( E_k = E/K \\). وبما أن فرق الجهد يتناسب طردياً مع المجال عند ثبوت البعد d وفق العلاقة \\( V = E \\cdot d \\)، فإن فرق الجهد يقل أيضاً بالنسبة نفسها K ليصبح: \\( V_k = V/K \\)."
+        theoryText: "لأن إدخال العازل يقلل من مقدار المجال الكهربائي بنسبة ثابت العزل K حيث \\( E_k = \\frac{E}{K} \\). وبما أن فرق الجهد يتناسب طردياً مع المجال عند ثبوت البعد d وفق العلاقة \\( V = E \\cdot d \\)، فإن فرق الجهد يقل أيضاً بالنسبة نفسها K ليصبح: \\( V_k = \\frac{V}{K} \\)."
       }
     },
     {
@@ -612,7 +612,7 @@ const examData = {
       },
       text: "علل: تزداد سعة المتسعة ذات الصفيحتين المتوازيتين عند زيادة المساحة المتقابلة لصفيحتيها.",
       modelAnswer: {
-        theoryText: "لأن زيادة المساحة السطحية المتقابلة تتيح مكاناً أكبر لتوزيع الشحنات الكهربائية على سطح الصفيحتين، مما يقلل من كثافة الشحنة السطحية وبالتالي يقل فرق الجهد V، وزيادة السعة C طبقاً للعلاقة \\( C = Q / V \\)."
+        theoryText: "لأن زيادة المساحة السطحية المتقابلة تتيح مكاناً أكبر لتوزيع الشحنات الكهربائية على سطح الصفيحتين، مما يقلل من كثافة الشحنة السطحية وبالتالي يقل فرق الجهد V، وزيادة السعة C طبقاً للعلاقة \\( C = \\frac{Q}{V} \\)."
       }
     },
     {
@@ -693,7 +693,7 @@ const examData = {
           "\\( C_k = K \\times C = 2 \\times 8\\,\\mu\\mathrm{F} = 16\\,\\mu\\mathrm{F} \\)",
           {
             latex: String.raw`V_k = \frac{V}{K} = \frac{20\,V}{2} = 10\,V`,
-            visibleFallback: "\\( V_k = V / K = 20\\,\mathrm{V} / 2 = 10\\,\mathrm{V} \\)",
+            visibleFallback: "\\( V_k = \\frac{V}{K} = \\frac{20\\,\mathrm{V}}{2} = 10\\,\mathrm{V} \\)",
             displayType: "equation"
           }
         ],
@@ -785,12 +785,12 @@ const examData = {
           "حساب فرق الجهد بين صفيحتي كل متسعة:",
           {
             latex: String.raw`V_1 = \frac{Q_1}{C_1} = \frac{96\,μC}{12\,μF} = 8\,V`,
-            visibleFallback: "\\( V_1 = Q_1 / C_1 = 96\\,\\mu\\mathrm{C} / 12\\,\\mu\\mathrm{F} = 8\\,\mathrm{V} \\)",
+            visibleFallback: "\\( V_1 = \\frac{Q_1}{C_1} = \\frac{96\\,\\mu\\mathrm{C}}{12\\,\\mu\\mathrm{F}} = 8\\,\mathrm{V} \\)",
             displayType: "equation"
           },
           {
             latex: String.raw`V_2 = \frac{Q_2}{C_2} = \frac{96\,μC}{6\,μF} = 16\,V`,
-            visibleFallback: "\\( V_2 = Q_2 / C_2 = 96\\,\\mu\\mathrm{C} / 6\\,\\mu\\mathrm{F} = 16\\,\mathrm{V} \\)",
+            visibleFallback: "\\( V_2 = \\frac{Q_2}{C_2} = \\frac{96\\,\\mu\\mathrm{C}}{6\\,\\mu\\mathrm{F}} = 16\\,\mathrm{V} \\)",
             displayType: "equation"
           }
         ],
@@ -802,8 +802,10 @@ const examData = {
 
 // Export to window object for index.html context
 if (typeof window !== "undefined") {
-  window.examData = examData;
+  window.lesson1Data = lesson1Data;
+  window.examData = lesson1Data;
+  window.lessons = [lesson1Data];
 }
 if (typeof module !== "undefined" && module.exports) {
-  module.exports = examData;
+  module.exports = lesson1Data;
 }
