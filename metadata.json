@@ -1,0 +1,8 @@
+{
+  "name": "Remix: Remix: الفصل 1-1",
+  "description": "قالب اختبار فيزياء تفاعلي ذكي لموضوع المتسعات مع حفظ التقدم تلقائيًا ودعم كامل للشاشات المختلفة.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
