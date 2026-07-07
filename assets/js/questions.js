@@ -169,8 +169,16 @@ const examData = {
           "\\( C_k = K \\times C \\)",
           "\\( C_k = 4 \\times 10\\,\\mu\\mathrm{F} = 40\\,\\mu\\mathrm{F} \\)",
           "حساب فرق الجهد بوجود العازل:",
-          "\\( V_k = V / K \\)",
-          "\\( V_k = 12\\,\mathrm{V} / 4 = 3\\,\mathrm{V} \\)"
+          {
+            latex: String.raw`V_k = \frac{V}{K}`,
+            visibleFallback: "\\( V_k = V / K \\)",
+            displayType: "equation"
+          },
+          {
+            latex: String.raw`V_k = \frac{12\,V}{4} = 3\,V`,
+            visibleFallback: "\\( V_k = 12\\,\mathrm{V} / 4 = 3\\,\mathrm{V} \\)",
+            displayType: "equation"
+          }
         ],
         finalAnswer: "\\( C_k = 40\\,\\mu\\mathrm{F} \\quad , \\quad V_k = 3\\,\mathrm{V} \\quad , \\quad Q_k = 120\\,\\mu\\mathrm{C} \\)"
       }
@@ -202,8 +210,16 @@ const examData = {
           "في ربط التوالي تكون الشحنات متساوية:",
           "\\( Q_1 = Q_2 = Q_{total} = 48\\,\\mu\\mathrm{C} \\)",
           "لحساب فرق جهد كل متسعة:",
-          "\\( V_1 = Q_1 / C_1 = 48\\,\\mu\\mathrm{C} / 3\\,\\mu\\mathrm{F} = 16\\,\mathrm{V} \\)",
-          "\\( V_2 = Q_2 / C_2 = 48\\,\\mu\\mathrm{C} / 6\\,\\mu\\mathrm{F} = 8\\,\mathrm{V} \\)"
+          {
+            latex: String.raw`V_1 = \frac{Q_1}{C_1} = \frac{48\,μC}{3\,μF} = 16\,V`,
+            visibleFallback: "\\( V_1 = Q_1 / C_1 = 48\\,\\mu\\mathrm{C} / 3\\,\\mu\\mathrm{F} = 16\\,\mathrm{V} \\)",
+            displayType: "equation"
+          },
+          {
+            latex: String.raw`V_2 = \frac{Q_2}{C_2} = \frac{48\,μC}{6\,μF} = 8\,V`,
+            visibleFallback: "\\( V_2 = Q_2 / C_2 = 48\\,\\mu\\mathrm{C} / 6\\,\\mu\\mathrm{F} = 8\\,\mathrm{V} \\)",
+            displayType: "equation"
+          }
         ],
         finalAnswer: "\\( C_{eq} = 2\\,\\mu\\mathrm{F} \\quad , \\quad Q_1 = Q_2 = 48\\,\\mu\\mathrm{C} \\quad , \\quad V_1 = 16\\,\mathrm{V} \\quad , \\quad V_2 = 8\\,\mathrm{V} \\)"
       }
@@ -230,8 +246,16 @@ const examData = {
         ],
         steps: [
           "حساب فرق جهد المجموعة وبما أن الربط توازي فإن فرق الجهد متساوي:",
-          "\\( V_{total} = Q_{total} / C_{eq} \\)",
-          "\\( V_{total} = 360\\,\\mu\\mathrm{C} / 18\\,\\mu\\mathrm{F} = 20\\,\mathrm{V} \\)",
+          {
+            latex: String.raw`V_{total} = \frac{Q_{total}}{C_{eq}}`,
+            visibleFallback: "\\( V_{total} = Q_{total} / C_{eq} \\)",
+            displayType: "equation"
+          },
+          {
+            latex: String.raw`V_{total} = \frac{360\,μC}{18\,μF} = 20\,V`,
+            visibleFallback: "\\( V_{total} = 360\\,\\mu\\mathrm{C} / 18\\,\\mu\\mathrm{F} = 20\\,\mathrm{V} \\)",
+            displayType: "equation"
+          },
           "\\( V_1 = V_2 = V_3 = 20\\,\mathrm{V} \\)",
           "حساب شحنة كل متسعة منفردة:",
           "\\( Q_1 = C_1 \\times V_1 = 4\\,\\mu\\mathrm{F} \\times 20\\,\mathrm{V} = 80\\,\\mu\\mathrm{C} \\)",
@@ -262,9 +286,21 @@ const examData = {
         ],
         steps: [
           "لحساب القدرة الكهربائية المتولدة عن التفريغ:",
-          "\\( P = PE_e / t \\)",
-          "\\( P = 10^{-4}\\,\\mathrm{J} / (10 \\times 10^{-6}\\,\\mathrm{s}) \\)",
-          "\\( P = 10^{-4} / 10^{-5} = 10\\,\mathrm{W} \\)"
+          {
+            latex: String.raw`P = \frac{PE_e}{t}`,
+            visibleFallback: "\\( P = PE_e / t \\)",
+            displayType: "equation"
+          },
+          {
+            latex: String.raw`P = \frac{10^{-4}\,J}{10 \times 10^{-6}\,s}`,
+            visibleFallback: "\\( P = 10^{-4}\\,\\mathrm{J} / (10 \\times 10^{-6}\\,\\mathrm{s}) \\)",
+            displayType: "equation"
+          },
+          {
+            latex: String.raw`P = \frac{10^{-4}}{10^{-5}} = 10\,W`,
+            visibleFallback: "\\( P = 10^{-4} / 10^{-5} = 10\\,\mathrm{W} \\)",
+            displayType: "equation"
+          }
         ],
         finalAnswer: "\\( PE_e = 10^{-4}\\,\\mathrm{J} \\quad , \\quad P = 10\\,\mathrm{W} \\)"
       }
@@ -283,10 +319,22 @@ const examData = {
           "\\( V = 30\\,\mathrm{V} \\)",
           "\\( V_k = 6\\,\mathrm{V} \\)"
         ],
-        law: "\\( V_k = V / K \\)",
+        law: {
+          latex: String.raw`V_k = \frac{V}{K}`,
+          visibleFallback: "\\( V_k = V / K \\)",
+          displayType: "equation"
+        },
         substitution: [
-          "\\( 6\\,\mathrm{V} = 30\\,\mathrm{V} / K \\)",
-          "\\( K = 30 / 6 = 5 \\)"
+          {
+            latex: String.raw`6\,V = \frac{30\,V}{K}`,
+            visibleFallback: "\\( 6\\,\mathrm{V} = 30\\,\mathrm{V} / K \\)",
+            displayType: "equation"
+          },
+          {
+            latex: String.raw`K = \frac{30}{6} = 5`,
+            visibleFallback: "\\( K = 30 / 6 = 5 \\)",
+            displayType: "equation"
+          }
         ],
         steps: [
           "ثابت العزل الكهربائي خالي من الوحدات وهو يساوي 5.",
@@ -324,8 +372,16 @@ const examData = {
           "الشحنات متساوية في ربط التوالي:",
           "\\( Q_1 = Q_2 = Q_{total} = 72\\,\\mu\\mathrm{C} \\)",
           "حساب فرق الجهد لكل متسعة:",
-          "\\( V_1 = Q_1 / C_1 = 72\\,\\mu\\mathrm{C} / 9\\,\\mu\\mathrm{F} = 8\\,\mathrm{V} \\)",
-          "\\( V_2 = Q_2 / C_2 = 72\\,\\mu\\mathrm{C} / 18\\,\\mu\\mathrm{F} = 4\\,\mathrm{V} \\)",
+          {
+            latex: String.raw`V_1 = \frac{Q_1}{C_1} = \frac{72\,μC}{9\,μF} = 8\,V`,
+            visibleFallback: "\\( V_1 = Q_1 / C_1 = 72\\,\\mu\\mathrm{C} / 9\\,\\mu\\mathrm{F} = 8\\,\mathrm{V} \\)",
+            displayType: "equation"
+          },
+          {
+            latex: String.raw`V_2 = \frac{Q_2}{C_2} = \frac{72\,μC}{18\,μF} = 4\,V`,
+            visibleFallback: "\\( V_2 = Q_2 / C_2 = 72\\,\\mu\\mathrm{C} / 18\\,\\mu\\mathrm{F} = 4\\,\mathrm{V} \\)",
+            displayType: "equation"
+          },
           "للتحقق: \\( V_1 + V_2 = 8 + 4 = 12\\,\mathrm{V} \\) وهي مطابقة لجهد البطارية."
         ],
         finalAnswer: "\\( C_{eq} = 6\\,\\mu\\mathrm{F} \\quad , \\quad Q_1 = Q_2 = 72\\,\\mu\\mathrm{C} \\quad , \\quad V_1 = 8\\,\mathrm{V} \\quad , \\quad V_2 = 4\\,\mathrm{V} \\)"
@@ -635,7 +691,11 @@ const examData = {
           "\\( PE_e = 80 \\times 10^{-6} \\times 20 = 1600 \\times 10^{-6} = 1.6 \\times 10^{-3}\\,\\mathrm{J} \\)",
           "بعد إدخال العازل وثبوت الشحنة (لأنها مفصولة):",
           "\\( C_k = K \\times C = 2 \\times 8\\,\\mu\\mathrm{F} = 16\\,\\mu\\mathrm{F} \\)",
-          "\\( V_k = V / K = 20\\,\mathrm{V} / 2 = 10\\,\mathrm{V} \\)"
+          {
+            latex: String.raw`V_k = \frac{V}{K} = \frac{20\,V}{2} = 10\,V`,
+            visibleFallback: "\\( V_k = V / K = 20\\,\mathrm{V} / 2 = 10\\,\mathrm{V} \\)",
+            displayType: "equation"
+          }
         ],
         finalAnswer: "\\( Q = 160\\,\\mu\\mathrm{C} \\quad , \\quad PE_e = 1.6 \\times 10^{-3}\\,\\mathrm{J} \\quad , \\quad C_k = 16\\,\\mu\\mathrm{F} \\quad , \\quad V_k = 10\\,\mathrm{V} \\)"
       }
@@ -728,7 +788,11 @@ const examData = {
             visibleFallback: "\\( V_1 = Q_1 / C_1 = 96\\,\\mu\\mathrm{C} / 12\\,\\mu\\mathrm{F} = 8\\,\mathrm{V} \\)",
             displayType: "equation"
           },
-          "\\( V_2 = Q_2 / C_2 = 96\\,\\mu\\mathrm{C} / 6\\,\\mu\\mathrm{F} = 16\\,\mathrm{V} \\)"
+          {
+            latex: String.raw`V_2 = \frac{Q_2}{C_2} = \frac{96\,μC}{6\,μF} = 16\,V`,
+            visibleFallback: "\\( V_2 = Q_2 / C_2 = 96\\,\\mu\\mathrm{C} / 6\\,\\mu\\mathrm{F} = 16\\,\mathrm{V} \\)",
+            displayType: "equation"
+          }
         ],
         finalAnswer: "\\( C_{eq} = 4\\,\\mu\\mathrm{F} \\quad , \\quad Q_1 = Q_2 = 96\\,\\mu\\mathrm{C} \\quad , \\quad V_1 = 8\\,\mathrm{V} \\quad , \\quad V_2 = 16\\,\mathrm{V} \\)"
       }
