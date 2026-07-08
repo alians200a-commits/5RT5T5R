@@ -10,12 +10,12 @@ const lesson2Data = {
   sourceInfo: "25 سؤالاً شاملاً",
   totalQuestions: 25,
   lessonStorageId: "madrasati_physics_lesson2_parallel_capacitors_v1",
-  topicIntro: "مجموعة الأسئلة والمسائل الحسابية لربط المتسعات على التوازي من الكفايات والمسائل.",
+  topicIntro: "مجموعة الأسئلة والمسائل الحسابية لربط المتسعات على التوازي والتوالي والربط المختلط من الكلاميات والمسائل.",
   topics: [
     {
       id: 1,
       name: "ربط المتسعات",
-      description: "ربط التوازي الكفايات والمسائل الحسابية"
+      description: "شرح الكلاميات والمسائل الحسابية لربط المتسعات"
     }
   ],
   questions: [

@@ -660,6 +660,68 @@ if (typeof window !== "undefined") {
   } else {
     window.lessons = [window.lesson1Data, window.lesson2Data, lesson3Data];
   }
+
+  // === DYNAMIC MIGRATION FOR LESSON THREE ===
+  if (window.lesson1Data) {
+    // 1. Move topicId 4 questions from lesson1Data
+    const movedTopic4Questions = window.lesson1Data.questions.filter(q => q.topicId === 4);
+    movedTopic4Questions.forEach(q => {
+      q.topicId = 4;
+    });
+    // Remove them from lesson1Data
+    window.lesson1Data.questions = window.lesson1Data.questions.filter(q => q.topicId !== 4);
+    
+    // Also remove topic 4 from lesson1Data.topics if present
+    window.lesson1Data.topics = window.lesson1Data.topics.filter(t => t.id !== 4);
+    window.lesson1Data.totalQuestions = window.lesson1Data.questions.length;
+    window.lesson1Data.sourceInfo = `${window.lesson1Data.questions.length} سؤالاً شاملاً`;
+
+    // 2. Set Lesson Three topics to exactly ONE topic card
+    window.lesson3Data.topics = [
+      {
+        id: 4,
+        name: "الطاقة المختزنة ودائرة RC والتطبيقات",
+        description: "قوانين الطاقة والقدرة، دوائر الشحن والتفريغ للمتسعة (RC)، والتطبيقات العملية للمتسعات."
+      }
+    ];
+
+    // Update topicId = 4 for all questions in lesson3Data
+    window.lesson3Data.questions.forEach(q => { q.topicId = 4; });
+
+    // Classify into subsections and sort according to requested hierarchy:
+    const energyTheoryMoved = movedTopic4Questions.filter(q => q.type === "theory" && (q.id === 36 || q.id === 19));
+    const energyTheoryBase = window.lesson3Data.questions.filter(q => q.type === "theory" && q.id === 301);
+
+    const typesTheoryBase = window.lesson3Data.questions.filter(q => q.type === "theory" && q.id >= 302 && q.id <= 307);
+
+    const rcTheoryMoved = movedTopic4Questions.filter(q => q.type === "theory" && (q.id === 18 || q.id === 25 || q.id === 26 || q.id === 27));
+    const rcTheoryBase = window.lesson3Data.questions.filter(q => q.type === "theory" && ((q.id >= 308 && q.id <= 316) || (q.id >= 320 && q.id <= 327)));
+
+    const appsTheoryMoved = movedTopic4Questions.filter(q => q.type === "theory" && (q.id === 16 || q.id === 17 || q.id === 30));
+    const appsTheoryBase = window.lesson3Data.questions.filter(q => q.type === "theory" && q.id >= 328 && q.id <= 333);
+
+    const energyCalcMoved = movedTopic4Questions.filter(q => q.type === "calculation" && q.id === 13);
+    const rcCalcBase = window.lesson3Data.questions.filter(q => q.type === "calculation" && (q.id === 317 || q.id === 318 || q.id === 319));
+
+    // Combine in the exact student-visible hierarchy order
+    const orderedQuestions3 = [
+      // الكلاميات
+      ...energyTheoryMoved,
+      ...energyTheoryBase,
+      ...typesTheoryBase,
+      ...rcTheoryMoved,
+      ...rcTheoryBase,
+      ...appsTheoryMoved,
+      ...appsTheoryBase,
+      // المسائل الحسابية
+      ...energyCalcMoved,
+      ...rcCalcBase
+    ];
+
+    window.lesson3Data.questions = orderedQuestions3;
+    window.lesson3Data.totalQuestions = orderedQuestions3.length;
+    window.lesson3Data.sourceInfo = `${orderedQuestions3.length} سؤالاً شاملاً`;
+  }
 }
 if (typeof module !== "undefined" && module.exports) {
   module.exports = lesson3Data;

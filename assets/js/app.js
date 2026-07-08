@@ -9,6 +9,7 @@ const state = {
   currentQuestionIndex: 0,
   hasSavedProgress: false,
   selectedTopicId: null,
+  selectedSection: null, // "theory" or "calculation"
 
   // User input & progress keyed by question ID
   // For connected requirements, they are keyed inside requirements sub-objects
@@ -281,11 +282,18 @@ async function loadPersistedState() {
     state.currentQuestionIndex = savedMeta.currentQuestionIndex || 0;
     state.activeRequirementId = savedMeta.activeRequirementId || {};
     state.selectedTopicId = savedMeta.selectedTopicId !== undefined ? savedMeta.selectedTopicId : null;
+    state.selectedSection = savedMeta.selectedSection !== undefined ? savedMeta.selectedSection : null;
+
+    // Safety check: if on question screen, but no section selected, direct to section choice
+    if (state.currentScreen === "question" && state.selectedTopicId !== null && !state.selectedSection) {
+      state.currentScreen = "topic_sections";
+    }
   } else {
     state.currentScreen = "home";
     state.currentQuestionIndex = 0;
     state.activeRequirementId = {};
     state.selectedTopicId = null;
+    state.selectedSection = null;
   }
 
   // Initialize and normalize progress structures for each question
@@ -370,6 +378,28 @@ async function loadPersistedState() {
         state.activeRequirementId[q.id] = q.requirements[0].id;
       }
     });
+
+    // Sanitization: Ensure state.selectedTopicId is a valid topic in the active lesson
+    if (state.selectedTopicId !== null && window.examData.topics) {
+      const topicExists = window.examData.topics.some(t => t.id === state.selectedTopicId);
+      if (!topicExists) {
+        state.selectedTopicId = null;
+        if (state.currentScreen === "question") {
+          state.currentScreen = "home";
+        }
+      }
+    }
+
+    // Sanitization: Ensure state.currentQuestionIndex is within bounds for the active set of questions
+    const activeQuestions = getQuestionsForActiveTopic();
+    if (activeQuestions.length === 0) {
+      state.currentQuestionIndex = 0;
+      if (state.currentScreen === "question") {
+        state.currentScreen = "home";
+      }
+    } else if (state.currentQuestionIndex >= activeQuestions.length || state.currentQuestionIndex < 0) {
+      state.currentQuestionIndex = 0;
+    }
   }
 }
 
@@ -411,7 +441,8 @@ async function persistCurrentState() {
     currentScreen: state.currentScreen,
     currentQuestionIndex: state.currentQuestionIndex,
     activeRequirementId: state.activeRequirementId,
-    selectedTopicId: state.selectedTopicId
+    selectedTopicId: state.selectedTopicId,
+    selectedSection: state.selectedSection
   });
 }
 
@@ -488,6 +519,18 @@ document.addEventListener("DOMContentLoaded", async () => {
           state.currentScreen = "lesson_selection";
           localStorage.removeItem("madrasati_selected_lesson_id");
           render();
+        } else if (state.currentScreen === "question") {
+          if (state.selectedTopicId !== null && state.selectedTopicId !== undefined) {
+            state.currentScreen = "topic_sections";
+          } else {
+            state.currentScreen = "home";
+          }
+          persistCurrentState();
+          render();
+        } else if (state.currentScreen === "topic_sections") {
+          state.currentScreen = "home";
+          persistCurrentState();
+          render();
         } else if (state.currentScreen !== "lesson_selection") {
           state.currentScreen = "home";
           persistCurrentState();
@@ -515,6 +558,10 @@ document.addEventListener("DOMContentLoaded", async () => {
   }
 });
 
+let lastScreen = null;
+let lastQuestionIndex = null;
+let lastTopicId = null;
+
 // Primary render router
 function render() {
   const contentArea = document.getElementById("main-content-area");
@@ -526,14 +573,26 @@ function render() {
     renderLessonSelectionScreen(contentArea);
   } else if (state.currentScreen === "home") {
     renderHomeScreen(contentArea);
+  } else if (state.currentScreen === "topic_sections") {
+    renderTopicSectionsScreen(contentArea);
   } else if (state.currentScreen === "question") {
     renderQuestionScreen(contentArea);
   } else if (state.currentScreen === "end") {
     renderEndScreen(contentArea);
   }
 
-  // Smooth top-page scroll on screen transition
-  window.scrollTo({ top: 0, behavior: 'smooth' });
+  // Smooth top-page scroll on screen transition or question/topic navigation
+  const screenChanged = state.currentScreen !== lastScreen;
+  const questionChanged = state.currentScreen === "question" && state.currentQuestionIndex !== lastQuestionIndex;
+  const topicChanged = state.selectedTopicId !== lastTopicId;
+
+  if (screenChanged || questionChanged || topicChanged) {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  lastScreen = state.currentScreen;
+  lastQuestionIndex = state.currentQuestionIndex;
+  lastTopicId = state.selectedTopicId;
 }
 
 // ==========================================
@@ -673,7 +732,11 @@ function getQuestionsForActiveTopic() {
     return window.examData ? window.examData.questions || [] : [];
   }
   if (!window.examData || !window.examData.questions) return [];
-  return window.examData.questions.filter(q => q.topicId === state.selectedTopicId);
+  let filtered = window.examData.questions.filter(q => q.topicId === state.selectedTopicId);
+  if (state.selectedSection) {
+    filtered = filtered.filter(q => q.type === state.selectedSection);
+  }
+  return filtered;
 }
 
 function areActiveQuestionsComplete() {
@@ -700,16 +763,8 @@ function getTopicProgress(topicId) {
 
 async function selectTopic(topicId) {
   state.selectedTopicId = topicId;
-  
-  // Find first incomplete question index inside selected topic
-  const topicQuestions = getQuestionsForActiveTopic();
-  let firstIncompleteIdx = topicQuestions.findIndex(q => !isQuestionComplete(q.id));
-  if (firstIncompleteIdx === -1) {
-    firstIncompleteIdx = 0;
-  }
-  
-  state.currentQuestionIndex = firstIncompleteIdx;
-  state.currentScreen = "question";
+  state.selectedSection = null; // Always force student to choose section upon entering
+  state.currentScreen = "topic_sections";
   
   await persistCurrentState();
   render();
@@ -733,6 +788,8 @@ async function resetTopicAttempt(topicId, e) {
     
     if (state.selectedTopicId === topicId) {
       state.currentQuestionIndex = 0;
+      state.selectedSection = null;
+      state.currentScreen = "home";
     }
     
     await persistCurrentState();
@@ -743,13 +800,243 @@ async function resetTopicAttempt(topicId, e) {
 window.selectTopic = selectTopic;
 window.resetTopicAttempt = resetTopicAttempt;
 
+function getQuestionsForTopicAndSection(topicId, sectionType) {
+  if (!window.examData || !window.examData.questions) return [];
+  return window.examData.questions.filter(q => q.topicId === topicId && q.type === sectionType);
+}
+
+function getSectionProgress(topicId, sectionType) {
+  const questions = getQuestionsForTopicAndSection(topicId, sectionType);
+  const total = questions.length;
+  const completed = questions.filter(q => isQuestionComplete(q.id)).length;
+  const percent = total > 0 ? Math.round((completed / total) * 100) : 0;
+  return { completed, total, percent };
+}
+
+async function selectSection(sectionType) {
+  state.selectedSection = sectionType;
+  
+  // Find first incomplete question index inside selected topic and section
+  const sectionQuestions = getQuestionsForTopicAndSection(state.selectedTopicId, sectionType);
+  let firstIncompleteIdx = sectionQuestions.findIndex(q => !isQuestionComplete(q.id));
+  if (firstIncompleteIdx === -1) {
+    firstIncompleteIdx = 0;
+  }
+  
+  state.currentQuestionIndex = firstIncompleteIdx;
+  state.currentScreen = "question";
+  
+  await persistCurrentState();
+  render();
+}
+
+async function goBackToSections() {
+  if (state.selectedTopicId !== null && state.selectedTopicId !== undefined) {
+    state.currentScreen = "topic_sections";
+  } else {
+    state.currentScreen = "home";
+  }
+  await persistCurrentState();
+  render();
+}
+
+window.selectSection = selectSection;
+window.goBackToSections = goBackToSections;
+
+function renderTopicSectionsScreen(container) {
+  const data = window.examData;
+  const topic = data.topics ? data.topics.find(t => t.id === state.selectedTopicId) : null;
+
+  if (!topic) {
+    state.currentScreen = "home";
+    setTimeout(() => render(), 0);
+    return;
+  }
+
+  const theoryStats = getSectionProgress(topic.id, "theory");
+  const calculationStats = getSectionProgress(topic.id, "calculation");
+
+  const theoryCompleted = theoryStats.completed === theoryStats.total;
+  const theoryHasProgress = theoryStats.completed > 0;
+
+  const calcCompleted = calculationStats.completed === calculationStats.total;
+  const calcHasProgress = calculationStats.completed > 0;
+
+  let theoryBtnLabel = "ابدأ الدراسة";
+  let theoryBtnClass = "bg-[#5B2596] hover:bg-[#3E176D] text-white";
+  let theoryIcon = `
+    <svg class="w-5 h-5 stroke-white" fill="none" viewBox="0 0 24 24" stroke-width="2.5">
+      <path stroke-linecap="round" stroke-linejoin="round" d="M10.5 19.5 3 12m0 0 7.5-7.5M3 12h18" />
+    </svg>
+  `;
+  if (theoryCompleted && theoryStats.total > 0) {
+    theoryBtnLabel = "مراجعة الأسئلة";
+    theoryBtnClass = "bg-[#7641B4] hover:bg-[#5B2596] text-white";
+    theoryIcon = `
+      <svg class="w-5 h-5 stroke-white" fill="none" viewBox="0 0 24 24" stroke-width="2.5">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12c0 1.268-.63 2.39-1.593 3.068a3.745 3.745 0 01-1.043 3.296 3.745 3.745 0 01-3.296 1.043A3.745 3.745 0 0110 21a3.745 3.745 0 01-3.068-1.593 3.746 3.746 0 01-3.296-1.043 3.745 3.745 0 01-1.043-3.296A3.745 3.745 0 013 12c0-1.268.63-2.39 1.593-3.068a3.745 3.745 0 011.043-3.296 3.746 3.746 0 013.296-1.043A3.746 3.746 0 0114 3c1.268 0 2.39.63 3.068 1.593a3.746 3.746 0 013.296 1.043 3.746 3.746 0 011.043 3.296A3.745 3.745 0 0121 12z" />
+      </svg>
+    `;
+  } else if (theoryHasProgress) {
+    theoryBtnLabel = "متابعة الدراسة";
+    theoryIcon = `
+      <svg class="w-5 h-5 stroke-white" fill="none" viewBox="0 0 24 24" stroke-width="2.5">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0 3.181 3.183a8.25 8.25 0 0 0 13.803-3.7M4.031 9.865a8.25 8.25 0 0 1 13.803-3.7l3.181 3.182m0-4.991v4.99" />
+      </svg>
+    `;
+  }
+
+  let calcBtnLabel = "ابدأ الدراسة";
+  let calcBtnClass = "bg-[#5B2596] hover:bg-[#3E176D] text-white";
+  let calcIcon = `
+    <svg class="w-5 h-5 stroke-white" fill="none" viewBox="0 0 24 24" stroke-width="2.5">
+      <path stroke-linecap="round" stroke-linejoin="round" d="M10.5 19.5 3 12m0 0 7.5-7.5M3 12h18" />
+    </svg>
+  `;
+  if (calcCompleted && calculationStats.total > 0) {
+    calcBtnLabel = "مراجعة الأسئلة";
+    calcBtnClass = "bg-[#7641B4] hover:bg-[#5B2596] text-white";
+    calcIcon = `
+      <svg class="w-5 h-5 stroke-white" fill="none" viewBox="0 0 24 24" stroke-width="2.5">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12c0 1.268-.63 2.39-1.593 3.068a3.745 3.745 0 01-1.043 3.296 3.745 3.745 0 01-3.296 1.043A3.745 3.745 0 0110 21a3.745 3.745 0 01-3.068-1.593 3.746 3.746 0 01-3.296-1.043 3.745 3.745 0 01-1.043-3.296A3.745 3.745 0 013 12c0-1.268.63-2.39 1.593-3.068a3.745 3.745 0 011.043-3.296 3.746 3.746 0 013.296-1.043A3.746 3.746 0 0114 3c1.268 0 2.39.63 3.068 1.593a3.746 3.746 0 013.296 1.043 3.746 3.746 0 011.043 3.296A3.745 3.745 0 0121 12z" />
+      </svg>
+    `;
+  } else if (calcHasProgress) {
+    calcBtnLabel = "متابعة الدراسة";
+    calcIcon = `
+      <svg class="w-5 h-5 stroke-white" fill="none" viewBox="0 0 24 24" stroke-width="2.5">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0 3.181 3.183a8.25 8.25 0 0 0 13.803-3.7M4.031 9.865a8.25 8.25 0 0 1 13.803-3.7l3.181 3.182m0-4.991v4.99" />
+      </svg>
+    `;
+  }
+
+  const isTheoryDisabled = theoryStats.total === 0;
+  const isCalcDisabled = calculationStats.total === 0;
+
+  const html = `
+    <div class="w-full max-w-3xl mx-auto py-4 animate-fadeIn">
+      <!-- Back to Topics Screen -->
+      <div class="mb-5 flex justify-start">
+        <button onclick="state.currentScreen='home'; state.selectedTopicId=null; render();" class="py-2.5 px-4 bg-[#E9E6FA] dark:bg-[#1a142c] hover:bg-[#5B2596] hover:text-white text-[#5B2596] dark:text-[#d1c9e3] font-extrabold text-xs md:text-sm rounded-xl transition-all-custom flex items-center gap-1.5 cursor-pointer border-0 shadow-sm">
+          <svg class="w-4 h-4 stroke-current" fill="none" viewBox="0 0 24 24" stroke-width="2.5">
+            <path stroke-linecap="round" stroke-linejoin="round" d="m8.25 4.5 7.5 7.5-7.5 7.5" />
+          </svg>
+          <span>العودة لاختيار موضوع آخر</span>
+        </button>
+      </div>
+
+      <!-- Main Topic Header Card -->
+      <div class="bg-white dark:bg-[#130f22] rounded-3xl p-6 md:p-10 card-shadow premium-border flex flex-col gap-6 relative overflow-hidden mb-8">
+        <div class="absolute right-0 top-0 bottom-0 w-2 bg-[#5B2596]"></div>
+        <div class="pr-3 flex flex-col gap-2">
+          <span class="text-xs font-black bg-[#E9E6FA] dark:bg-[#2d2342] text-[#5B2596] dark:text-[#d1c9e3] px-2.5 py-1 rounded-lg self-start">الموضوع المختار</span>
+          <h1 class="text-2xl md:text-3xl font-extrabold text-[#1D2433] dark:text-white leading-tight mt-1">${topic.name}</h1>
+          <p class="text-sm md:text-base font-semibold text-[#687084] dark:text-[#b0a9c0] leading-relaxed mt-1">${topic.description}</p>
+        </div>
+      </div>
+
+      <h3 class="text-xl font-extrabold text-[#1D2433] dark:text-white flex items-center gap-2 mb-6">
+        <span class="w-1.5 h-6 bg-[#5B2596] rounded-full"></span>
+        أقسام الموضوع:
+      </h3>
+
+      <!-- Sections Grid: EXACTLY TWO CARDS -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <!-- Section 1: الكلاميات -->
+        <div class="bg-white dark:bg-[#1c182a] rounded-3xl p-6 card-shadow premium-border border border-[#D9D3F0] dark:border-[#3d3454] flex flex-col gap-4 relative overflow-hidden transition-all-custom hover:scale-[1.01] hover:border-[#5B2596] dark:hover:border-[#7641B4]">
+          <div class="absolute right-0 left-0 top-0 h-1.5 ${theoryCompleted && !isTheoryDisabled ? 'bg-emerald-500' : theoryHasProgress ? 'bg-amber-500' : 'bg-[#5B2596]'}"></div>
+          
+          <div class="flex flex-col gap-1.5">
+            <div class="flex justify-between items-start gap-2">
+              <span class="text-xs font-black bg-[#E9E6FA] dark:bg-[#2d2342] text-[#5B2596] dark:text-[#d1c9e3] px-2.5 py-1 rounded-lg">القسم الأول</span>
+              <span class="text-xs font-bold text-gray-500 dark:text-[#a097b8]">${theoryStats.total} أسئلة</span>
+            </div>
+            <h4 class="text-lg font-black text-[#1D2433] dark:text-white leading-snug mt-1">الكلاميات</h4>
+            <p class="text-xs md:text-sm text-[#687084] dark:text-[#b0a9c0] font-medium leading-relaxed mt-1">الأسئلة النظرية، الشروحات، التعاليل، والأنشطة والمسائل الكلامية الخاصة بالموضوع.</p>
+          </div>
+
+          <!-- Section Progress bar -->
+          <div class="flex flex-col gap-1.5 mt-auto">
+            <div class="flex justify-between items-center text-xs font-extrabold">
+              <span class="text-[#687084] dark:text-[#b0a9c0]">التقدم:</span>
+              <span class="${theoryCompleted && !isTheoryDisabled ? 'text-emerald-600 dark:text-emerald-400' : 'text-[#5B2596] dark:text-[#d1c9e3]'}">
+                ${theoryStats.completed} من أصل ${theoryStats.total} (${theoryStats.percent}%)
+              </span>
+            </div>
+            <div class="w-full bg-[#E9E6FA] dark:bg-[#2d2342] h-2.5 rounded-full overflow-hidden">
+              <div class="h-full rounded-full transition-all duration-500 ${theoryCompleted && !isTheoryDisabled ? 'bg-emerald-500' : 'bg-[#5B2596]'}" style="width: ${theoryStats.percent}%"></div>
+            </div>
+          </div>
+
+          <!-- Action button -->
+          <div class="flex items-center gap-2 mt-2">
+            ${isTheoryDisabled ? `
+              <div class="w-full text-center py-3 px-4 bg-gray-50 dark:bg-gray-900 text-gray-400 rounded-xl text-xs md:text-sm font-bold border border-dashed border-gray-200 dark:border-gray-800">
+                لا توجد أسئلة في هذا القسم حالياً
+              </div>
+            ` : `
+              <button onclick="selectSection('theory')" class="w-full py-3 px-4 rounded-xl text-xs md:text-sm font-black transition-all-custom flex items-center justify-center gap-1.5 cursor-pointer border-0 shadow-sm ${theoryBtnClass}">
+                <span>${theoryBtnLabel}</span>
+                ${theoryIcon}
+              </button>
+            `}
+          </div>
+        </div>
+
+        <!-- Section 2: المسائل الحسابية -->
+        <div class="bg-white dark:bg-[#1c182a] rounded-3xl p-6 card-shadow premium-border border border-[#D9D3F0] dark:border-[#3d3454] flex flex-col gap-4 relative overflow-hidden transition-all-custom hover:scale-[1.01] hover:border-[#5B2596] dark:hover:border-[#7641B4]">
+          <div class="absolute right-0 left-0 top-0 h-1.5 ${calcCompleted && !isCalcDisabled ? 'bg-emerald-500' : calcHasProgress ? 'bg-amber-500' : 'bg-[#5B2596]'}"></div>
+          
+          <div class="flex flex-col gap-1.5">
+            <div class="flex justify-between items-start gap-2">
+              <span class="text-xs font-black bg-[#E9E6FA] dark:bg-[#2d2342] text-[#5B2596] dark:text-[#d1c9e3] px-2.5 py-1 rounded-lg">القسم الثاني</span>
+              <span class="text-xs font-bold text-gray-500 dark:text-[#a097b8]">${calculationStats.total} أسئلة</span>
+            </div>
+            <h4 class="text-lg font-black text-[#1D2433] dark:text-white leading-snug mt-1">المسائل الحسابية</h4>
+            <p class="text-xs md:text-sm text-[#687084] dark:text-[#b0a9c0] font-medium leading-relaxed mt-1">المسائل الحسابية المنهجية والوزارية وحساب سعة المتسعات والشحنات الكلية والطاقة.</p>
+          </div>
+
+          <!-- Section Progress bar -->
+          <div class="flex flex-col gap-1.5 mt-auto">
+            <div class="flex justify-between items-center text-xs font-extrabold">
+              <span class="text-[#687084] dark:text-[#b0a9c0]">التقدم:</span>
+              <span class="${calcCompleted && !isCalcDisabled ? 'text-emerald-600 dark:text-emerald-400' : 'text-[#5B2596] dark:text-[#d1c9e3]'}">
+                ${calculationStats.completed} من أصل ${calculationStats.total} (${calculationStats.percent}%)
+              </span>
+            </div>
+            <div class="w-full bg-[#E9E6FA] dark:bg-[#2d2342] h-2.5 rounded-full overflow-hidden">
+              <div class="h-full rounded-full transition-all duration-500 ${calcCompleted && !isCalcDisabled ? 'bg-emerald-500' : 'bg-[#5B2596]'}" style="width: ${calculationStats.percent}%"></div>
+            </div>
+          </div>
+
+          <!-- Action button -->
+          <div class="flex items-center gap-2 mt-2">
+            ${isCalcDisabled ? `
+              <div class="w-full text-center py-3 px-4 bg-gray-50 dark:bg-gray-900 text-gray-400 rounded-xl text-xs md:text-sm font-bold border border-dashed border-gray-200 dark:border-gray-800">
+                لا توجد أسئلة في هذا القسم حالياً
+              </div>
+            ` : `
+              <button onclick="selectSection('calculation')" class="w-full py-3 px-4 rounded-xl text-xs md:text-sm font-black transition-all-custom flex items-center justify-center gap-1.5 cursor-pointer border-0 shadow-sm ${calcBtnClass}">
+                <span>${calcBtnLabel}</span>
+                ${calcIcon}
+              </button>
+            `}
+          </div>
+        </div>
+      </div>
+    </div>
+  `;
+
+  container.innerHTML = html;
+}
+
 // ==========================================
 // SCREEN 0: LESSON SELECTION
 // ==========================================
 function renderLessonSelectionScreen(container) {
   const defaultLessonDescriptions = [
     "المفهوم العام للمتسعات، العوامل المؤثرة على سعتها، المواد العازلة القطبية وغير القطبية، وطاقة ومجال المتسعة الكهربائي.",
-    "مسائل الكفايات والمسائل الحسابية المنهجية والوزارية الخاصة بربط المتسعات على التوازي والتوالي والربط المختلط.",
+    "مسائل الكلاميات والمسائل الحسابية المنهجية والوزارية الخاصة بربط المتسعات على التوازي والتوالي والربط المختلط.",
     "دراسة شاملة للطاقة المختزنة في المجال الكهربائي، أنواع المتسعات المختلفة، دوائر تيار مستمر (RC)، والتطبيقات العملية للمتسعات."
   ];
 
@@ -757,7 +1044,7 @@ function renderLessonSelectionScreen(container) {
     <div class="flex flex-col gap-8 animate-fadeIn">
       <!-- Greeting Header -->
       <div class="flex flex-col gap-2">
-        <h1 class="text-3xl md:text-4xl font-black text-[#1D2433] dark:text-white leading-tight">مرحباً بك في منصة الفيزياء التفاعلية</h1>
+        <h1 class="text-3xl md:text-4xl font-black text-[#1D2433] dark:text-white leading-tight">الأسئلة الوزارية لمادة الفيزياء للفصل الأول</h1>
         <p class="text-sm md:text-base font-semibold text-[#687084] dark:text-[#b0a9c0]">اختر الدرس التعليمي الذي ترغب في دراسته وحل مسائله اليوم:</p>
       </div>
 
@@ -783,7 +1070,7 @@ function renderLessonSelectionScreen(container) {
                 <span class="text-xs md:text-sm font-bold text-[#687084] dark:text-[#a097b8]">${lesson.sourceInfo}</span>
                 <button onclick="selectLesson(${idx})" class="py-2.5 px-5 bg-[#5B2596] hover:bg-[#3E176D] text-white font-extrabold text-xs md:text-sm rounded-xl transition-all-custom flex items-center gap-2 cursor-pointer border-0 shadow-sm">
                   <span>دخول الدرس</span>
-                  <svg class="w-4 h-4 stroke-white rotate-180" fill="none" viewBox="0 0 24 24" stroke-width="2.5">
+                  <svg class="w-4 h-4 stroke-white" fill="none" viewBox="0 0 24 24" stroke-width="2.5">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M10.5 19.5 3 12m0 0 7.5-7.5M3 12h18" />
                   </svg>
                 </button>
@@ -827,7 +1114,7 @@ function renderHomeScreen(container) {
         </h3>
         
         <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-          ${data.topics.map(topic => {
+          ${data.topics.map((topic, index) => {
             const progress = getTopicProgress(topic.id);
             const isCompleted = progress.completed === progress.total;
             const hasProgress = progress.completed > 0;
@@ -865,7 +1152,7 @@ function renderHomeScreen(container) {
                 
                 <div class="flex flex-col gap-1.5">
                   <div class="flex justify-between items-start gap-2">
-                    <span class="text-xs font-black bg-[#E9E6FA] dark:bg-[#2d2342] text-[#5B2596] dark:text-[#d1c9e3] px-2.5 py-1 rounded-lg">الموضوع ${topic.id}</span>
+                    <span class="text-xs font-black bg-[#E9E6FA] dark:bg-[#2d2342] text-[#5B2596] dark:text-[#d1c9e3] px-2.5 py-1 rounded-lg">الموضوع ${index + 1}</span>
                     <span class="text-xs font-bold text-gray-500 dark:text-[#a097b8]">${progress.total} أسئلة</span>
                   </div>
                   <h4 class="text-lg font-black text-[#1D2433] dark:text-white leading-snug mt-1">${topic.name}</h4>
@@ -1046,8 +1333,27 @@ function renderHomeScreen(container) {
 function renderQuestionScreen(container) {
   const data = window.examData;
   const activeQuestions = getQuestionsForActiveTopic();
-  const qIndex = state.currentQuestionIndex;
+
+  if (!activeQuestions || activeQuestions.length === 0) {
+    state.currentScreen = "home";
+    state.currentQuestionIndex = 0;
+    setTimeout(() => render(), 0);
+    return;
+  }
+
+  let qIndex = state.currentQuestionIndex;
+  if (qIndex >= activeQuestions.length || qIndex < 0) {
+    state.currentQuestionIndex = 0;
+    qIndex = 0;
+  }
+
   const q = activeQuestions[qIndex];
+  if (!q) {
+    state.currentScreen = "home";
+    state.currentQuestionIndex = 0;
+    setTimeout(() => render(), 0);
+    return;
+  }
   const qProg = state.progress[q.id];
 
   // Fix metadata generation so every field appears once with clean Arabic formatting
@@ -1127,12 +1433,20 @@ function renderQuestionScreen(container) {
   // Top info and navigation bar
   let navBarHtml = `
     <!-- Top lesson context banner -->
-    <div class="flex flex-col md:flex-row md:justify-between md:items-center gap-2 mb-6 bg-white p-4 rounded-2xl border border-[#D9D3F0] card-shadow">
-      <div class="flex flex-col">
-        <span class="text-xs font-bold text-[#687084]">${data.chapterName}</span>
-        <span class="text-sm font-extrabold text-[#5B2596]">${data.lessonName}</span>
+    <div class="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-4 mb-6 bg-white dark:bg-[#130f22] p-4 rounded-2xl border border-[#D9D3F0] dark:border-[#3d3454] card-shadow">
+      <div class="flex items-center gap-3">
+        <!-- Back Button to sections selection -->
+        <button onclick="goBackToSections()" class="p-2 bg-[#E9E6FA] dark:bg-[#2d2342] hover:bg-[#5B2596] hover:text-white text-[#5B2596] dark:text-[#d1c9e3] rounded-xl transition-all-custom cursor-pointer border-0 flex items-center justify-center shrink-0">
+          <svg class="w-5 h-5 stroke-current rotate-180" fill="none" viewBox="0 0 24 24" stroke-width="2.5">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M10.5 19.5 3 12m0 0 7.5-7.5M3 12h18" />
+          </svg>
+        </button>
+        <div class="flex flex-col text-right">
+          <span class="text-xs font-bold text-[#687084] dark:text-[#b0a9c0]">${data.chapterName}</span>
+          <span class="text-sm font-extrabold text-[#5B2596] dark:text-[#d1c9e3]">${data.lessonName} ${state.selectedSection ? ' - ' + (state.selectedSection === 'theory' ? 'الكلاميات' : 'المسائل الحسابية') : ''}</span>
+        </div>
       </div>
-      <div class="text-xs md:text-sm font-bold bg-[#E9E6FA] text-[#5B2596] px-3.5 py-1.5 rounded-full inline-block self-start">
+      <div class="text-xs md:text-sm font-bold bg-[#E9E6FA] dark:bg-[#2d2342] text-[#5B2596] dark:text-[#d1c9e3] px-3.5 py-1.5 rounded-full inline-block self-start sm:self-center">
         السؤال ${qIndex + 1} من ${activeQuestions.length}
       </div>
     </div>
@@ -1147,7 +1461,7 @@ function renderQuestionScreen(container) {
           const stateLabel = getQuestionStateLabel(item.id);
           return `
             <button onclick="navigateToQuestion(${idx})" class="px-3.5 py-2 rounded-xl text-sm font-extrabold border-2 transition-all-custom flex items-center gap-1.5 cursor-pointer hover:border-[#5B2596] hover:bg-[#F5F3FF] ${isActive ? 'ring-2 ring-offset-2 ring-[#5B2596] scale-105' : ''} ${stateStyleClass}">
-              <span class="bg-[#E9E6FA] text-[#5B2596] w-5 h-5 flex items-center justify-center rounded-lg text-xs font-black">${item.id}</span>
+              <span class="bg-[#E9E6FA] text-[#5B2596] w-5 h-5 flex items-center justify-center rounded-lg text-xs font-black">${idx + 1}</span>
               <span class="text-[10px] opacity-90">${stateLabel}</span>
             </button>
           `;
@@ -1177,7 +1491,7 @@ function renderQuestionScreen(container) {
       <div class="bg-[#E9E6FA] border-b border-[#D9D3F0] px-6 py-4 flex flex-col sm:flex-row justify-between sm:items-center gap-3">
         <div class="flex items-center gap-3">
           <div class="w-10 h-10 bg-[#5B2596] text-white flex items-center justify-center rounded-xl font-black text-lg shadow-sm">
-            ${q.id}
+            ${qIndex + 1}
           </div>
           <div class="flex flex-col">
             <h3 class="text-sm font-bold text-[#3E176D]">السؤال الحالي</h3>
@@ -1188,7 +1502,7 @@ function renderQuestionScreen(container) {
           </div>
         </div>
         <div class="text-xs font-extrabold ${q.type === 'calculation' ? 'bg-[#7641B4] text-white' : 'bg-white text-[#5B2596]'} border border-[#D9D3F0] px-3.5 py-1.5 rounded-full inline-block self-start sm:self-center">
-          ${q.type === 'calculation' ? 'مسألة رياضية / حسابية' : 'سؤال نظري'}
+          ${q.type === 'calculation' ? 'المسائل الحسابية' : 'الكلاميات'}
         </div>
       </div>
 
@@ -1291,8 +1605,8 @@ function renderQuestionScreen(container) {
             return `
               <button onclick="navigateToQuestionMobile(${idx})" class="w-full p-3.5 rounded-xl border-2 font-bold text-sm flex justify-between items-center transition-all-custom ${isActive ? 'ring-2 ring-[#5B2596]' : ''} ${stateStyleClass}">
                 <div class="flex items-center gap-2.5">
-                  <span class="w-7 h-7 flex items-center justify-center rounded-lg bg-[#E9E6FA] text-[#5B2596] font-black">${item.id}</span>
-                  <span class="text-right">السؤال ${item.id}</span>
+                  <span class="w-7 h-7 flex items-center justify-center rounded-lg bg-[#E9E6FA] text-[#5B2596] font-black">${idx + 1}</span>
+                  <span class="text-right">السؤال ${idx + 1}</span>
                 </div>
                 <span class="text-xs opacity-90">${stateLabel}</span>
               </button>
@@ -2122,8 +2436,12 @@ window.navigatePrevious = () => {
     persistCurrentState();
     render();
   } else {
-    // Go back to home screen immediately
-    state.currentScreen = "home";
+    // Go back step-by-step
+    if (state.selectedTopicId !== null && state.selectedTopicId !== undefined) {
+      state.currentScreen = "topic_sections";
+    } else {
+      state.currentScreen = "home";
+    }
     persistCurrentState();
     render();
   }

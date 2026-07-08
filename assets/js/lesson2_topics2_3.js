@@ -1287,31 +1287,78 @@
   ];
 
   if (typeof window !== "undefined" && window.lesson2Data) {
-    // Append the two topics to lesson2Data
-    if (!window.lesson2Data.topics.some(t => t.id === 2)) {
-      window.lesson2Data.topics.push({
+    // 1. Move topicId 3 questions from lesson1Data
+    const movedTopic3Questions = window.lesson1Data.questions.filter(q => q.topicId === 3);
+    movedTopic3Questions.forEach(q => {
+      q.topicId = 3;
+    });
+    // Remove them from lesson1Data
+    window.lesson1Data.questions = window.lesson1Data.questions.filter(q => q.topicId !== 3);
+    
+    // Also remove topic 3 from lesson1Data.topics if present
+    window.lesson1Data.topics = window.lesson1Data.topics.filter(t => t.id !== 3);
+    window.lesson1Data.totalQuestions = window.lesson1Data.questions.length;
+    window.lesson1Data.sourceInfo = `${window.lesson1Data.questions.length} سؤالاً شاملاً`;
+
+    // 2. Set Lesson Two topics to exactly THREE separate topic cards
+    window.lesson2Data.topics = [
+      {
+        id: 1,
+        name: "ربط التوازي",
+        description: "شرح الكلاميات والأنشطة والمسائل الحسابية لربط المتسعات على التوازي."
+      },
+      {
         id: 2,
-        name: "ثانياً: ربط التوالي",
-        description: "مسائل وقوانين ربط المتسعات على التوالي والأنشطة والمسائل الحسابية والكفايات الخاصة بها."
-      });
-    }
-    if (!window.lesson2Data.topics.some(t => t.id === 3)) {
-      window.lesson2Data.topics.push({
+        name: "ربط التوالي",
+        description: "شرح الكلاميات والأنشطة والمسائل الحسابية لربط المتسعات على التوالي."
+      },
+      {
         id: 3,
-        name: "3- الربط المختلط",
-        description: "مسائل وقوانين الربط المختلط للمتسعات والكفايات والشبكات المركبة والمسائل المنهجية."
-      });
-    }
-
-    // Update total questions count
-    window.lesson2Data.totalQuestions = 62;
-    window.lesson2Data.sourceInfo = "62 سؤالاً شاملاً";
-
-    // Append the 37 questions
-    for (const q of extraQuestions) {
-      if (!window.lesson2Data.questions.some(existingQ => existingQ.id === q.id || existingQ.qid === q.qid)) {
-        window.lesson2Data.questions.push(q);
+        name: "الربط المختلط",
+        description: "المسائل الحسابية لربط المتسعات المشترك (المختلط) التوالي والتوازي معاً."
       }
-    }
+    ];
+
+    // Classify into subsections for perfect display order:
+    const pTheoryMoved = movedTopic3Questions.filter(q => q.type === "theory" && q.id === 23);
+    const pTheoryBase = window.lesson2Data.questions.filter(q => q.type === "theory"); 
+    const sTheoryMoved = movedTopic3Questions.filter(q => q.type === "theory" && (q.id === 24 || q.id === 37 || q.id === 42));
+    const sTheoryExtra = extraQuestions.filter(q => q.type === "theory"); 
+
+    const pCalcMoved = movedTopic3Questions.filter(q => q.type === "calculation" && (q.id === 12 || q.id === 41));
+    const pCalcBase = window.lesson2Data.questions.filter(q => q.type === "calculation"); 
+    const sCalcMoved = movedTopic3Questions.filter(q => q.type === "calculation" && (q.id === 11 || q.id === 15 || q.id === 43));
+    const sCalcExtra = extraQuestions.filter(q => q.type === "calculation" && q.id >= 212 && q.id <= 223); 
+    const mCalcExtra = extraQuestions.filter(q => q.type === "calculation" && q.id >= 301 && q.id <= 314); 
+
+    // Assign appropriate topicId to each group
+    pTheoryMoved.forEach(q => { q.topicId = 1; });
+    pTheoryBase.forEach(q => { q.topicId = 1; });
+    pCalcMoved.forEach(q => { q.topicId = 1; });
+    pCalcBase.forEach(q => { q.topicId = 1; });
+
+    sTheoryMoved.forEach(q => { q.topicId = 2; });
+    sTheoryExtra.forEach(q => { q.topicId = 2; });
+    sCalcMoved.forEach(q => { q.topicId = 2; });
+    sCalcExtra.forEach(q => { q.topicId = 2; });
+
+    mCalcExtra.forEach(q => { q.topicId = 3; });
+
+    // Combine in the exact student-visible hierarchy order
+    const orderedQuestions = [
+      ...pTheoryMoved,
+      ...pTheoryBase,
+      ...sTheoryMoved,
+      ...sTheoryExtra,
+      ...pCalcMoved,
+      ...pCalcBase,
+      ...sCalcMoved,
+      ...sCalcExtra,
+      ...mCalcExtra
+    ];
+
+    window.lesson2Data.questions = orderedQuestions;
+    window.lesson2Data.totalQuestions = orderedQuestions.length;
+    window.lesson2Data.sourceInfo = `${orderedQuestions.length} سؤالاً شاملاً`;
   }
 })();
